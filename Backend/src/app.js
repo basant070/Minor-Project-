@@ -9,11 +9,21 @@ const testRoutes = require("./routes/testRoutes");
 const { errorHandler, notFound } = require("./middleware/error.middleware");
 
 const app = express();
+const allowedClientOrigins = new Set([
+  process.env.CLIENT_URL || "http://localhost:5173",
+]);
 
-// Allow browser requests from the configured frontend and parse JSON request bodies.
+if (process.env.NODE_ENV !== "production") {
+  allowedClientOrigins.add("http://localhost:5173");
+  allowedClientOrigins.add("http://127.0.0.1:5173");
+}
+
+// Allow the configured frontend and local development origins to call the API.
 app.use(
   cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    origin: (origin, callback) => {
+      callback(null, !origin || allowedClientOrigins.has(origin));
+    },
   }),
 );
 app.use(express.json({ limit: "10kb" }));

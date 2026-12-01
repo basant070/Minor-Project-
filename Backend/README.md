@@ -192,7 +192,7 @@ The database and email settings matter:
 | `MONGODB_URI` | The connection address for the MongoDB database. |
 | `JWT_SECRET` | A private key the backend uses to create and check sign-in tokens. Keep it secret. |
 | `JWT_EXPIRES_IN` | How long a sign-in token lasts. Defaults to `1d` (one day). |
-| `CLIENT_URL` | The frontend's address, used for CORS and links in email. |
+| `CLIENT_URL` | The frontend's address, used for CORS and links in email. In development, `http://localhost:5173` and `http://127.0.0.1:5173` are also allowed. |
 | `EMAIL_HOST`, `EMAIL_PORT` | The email provider's SMTP server and port. |
 | `EMAIL_USER`, `EMAIL_PASSWORD` | The email account used to send messages. |
 | `EMAIL_FROM` | The sender address shown in outgoing messages. |
