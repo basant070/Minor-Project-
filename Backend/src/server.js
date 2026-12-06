@@ -8,23 +8,25 @@ const { validateEmailConfiguration } = require("./services/emailService");
 
 const port = Number(process.env.PORT) || 5000;
 
-const startServer = async () => {
-  // Warn about email setup without blocking the API from starting.
-  try {
-    validateEmailConfiguration();
-  } catch (error) {
-    console.warn(`Email service configuration is incomplete: ${error.message}`);
-  }
+// Warn about email setup without blocking the API from starting.
+try {
+  validateEmailConfiguration();
+} catch (error) {
+  console.warn(`Email service configuration is incomplete: ${error.message}`);
+}
 
-  // Start accepting requests only after the database connection attempt finishes.
-  await connectDatabase();
+// Locally: connect first, then listen. On Vercel the app is exported instead.
+if (!process.env.VERCEL) {
+  connectDatabase()
+    .then(() => {
+      app.listen(port, () => {
+        console.log(`API server running on http://localhost:${port}`);
+      });
+    })
+    .catch((error) => {
+      console.error("Unable to start server:", error.message);
+      process.exit(1);
+    });
+}
 
-  app.listen(port, () => {
-    console.log(`API server running on http://localhost:${port}`);
-  });
-};
-
-startServer().catch((error) => {
-  console.error("Unable to start server:", error.message);
-  process.exit(1);
-});
+module.exports = app;

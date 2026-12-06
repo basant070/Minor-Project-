@@ -1,6 +1,7 @@
 /** Purpose: Configure shared request handling and connect each API route group. */
 const cors = require("cors");
 const express = require("express");
+const connectDatabase = require("./config/database");
 const authRoutes = require("./routes/authRoutes");
 const instituteAdminRoutes = require("./routes/instituteAdminRoutes");
 const superAdminRoutes = require("./routes/superAdminRoutes");
@@ -27,6 +28,17 @@ app.use(
   }),
 );
 app.use(express.json({ limit: "10kb" }));
+
+// Make sure the database is connected before any route runs.
+app.use(async (req, res, next) => {
+  try {
+    await connectDatabase();
+    next();
+  } catch (error) {
+    console.error("Database connection failed:", error.message);
+    res.status(500).json({ message: "Database connection failed." });
+  }
+});
 
 // Group API addresses by the kind of account or information they serve.
 app.use("/api/auth", authRoutes);
